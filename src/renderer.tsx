@@ -1,35 +1,16 @@
-import {render} from 'preact';
-import {useState, useCallback} from 'preact/hooks';
+import {type VNode} from 'preact';
+import {Counter} from './Counter.js';
+import {SplitPane} from './SplitPane.js';
+import {SplitPaneBottom} from './SplitPaneBottom.js';
+import {SplitPaneTop} from './SplitPaneTop.js';
 
-import {SplitPane, SplitPaneTop, SplitPaneBottom} from './SplitPane';
-
-function Counter() {
-	const [value, setValue] = useState(0);
-	const increment = useCallback(() => {
-		setValue(value + 1);
-	}, [value]);
-  
-	return (
-		<div>
-			Counter: {value}
-			<button onClick={increment}>Increment</button>
-		</div>
-	);
-}
-
-const App = () => {
-	return (
-		<div>
-			<SplitPane>
-				<SplitPaneTop>
-					<Counter />
-				</SplitPaneTop>
-				<SplitPaneBottom />
-			</SplitPane>
-		</div>
-	);
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-	render(<App />, document.body);
-});
+export const App = (): VNode => (
+	<div>
+		<SplitPane>
+			<SplitPaneTop>
+				<Counter />
+			</SplitPaneTop>
+			<SplitPaneBottom />
+		</SplitPane>
+	</div>
+);

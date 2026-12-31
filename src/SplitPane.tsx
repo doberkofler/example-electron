@@ -1,90 +1,74 @@
-// SplitPane.js
-
-import {createRef, createContext, ComponentChildren, VNode} from 'preact';
-import {useRef, useState, useEffect, useContext} from 'preact/hooks';
+import {type ComponentChildren, type VNode, toChildArray} from 'preact';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'preact/hooks';
+import {SplitPaneContext, type SplitPaneContextValue} from './splitPaneContext.js';
 
 type SplitPaneProps = {
-	children: Array<ComponentChildren>,
+	children: ComponentChildren;
 };
 
-const splitPaneContext = createContext(undefined);
+export const SplitPane = ({children}: SplitPaneProps): VNode => {
+	const [topHeight, setTopHeight] = useState<number | null>(null);
+	const separatorYPositionRef = useRef<number | null>(null);
+	const splitPaneRef = useRef<HTMLDivElement>(null);
 
-export  function SplitPane({children, ...props}: SplitPaneProps): VNode {
-	const [topHeight, setTopHeight] = useState(null);
-	const separatorYPosition = useRef(null);
+	const onMouseDown = useCallback((event: MouseEvent): void => {
+		separatorYPositionRef.current = event.clientY;
+	}, []);
 
-	const splitPaneRef = createRef();
+	const onMouseMove = useCallback(
+		(event: MouseEvent): void => {
+			if (separatorYPositionRef.current === null) {
+				return;
+			}
 
-	const onMouseDown = (e: MouseEvent) => {
-		separatorYPosition.current = e.clientY;
-	};
+			const currentTopHeight = topHeight ?? 0;
+			const newTopHeight = currentTopHeight + event.clientY - separatorYPositionRef.current;
+			separatorYPositionRef.current = event.clientY;
 
-	const onMouseMove = (e: MouseEvent) => {
-		if (!separatorYPosition.current) {
-			return;
-		}
+			if (newTopHeight <= 0) {
+				if (topHeight !== 0) {
+					setTopHeight(0);
+				}
+				return;
+			}
 
-		const newTopHeight = topHeight + e.clientY - separatorYPosition.current;
-		separatorYPosition.current = e.clientY;
+			const splitPaneHeight = splitPaneRef.current?.clientHeight ?? 0;
+			if (newTopHeight >= splitPaneHeight) {
+				if (topHeight !== splitPaneHeight) {
+					setTopHeight(splitPaneHeight);
+				}
+				return;
+			}
 
-		if (newTopHeight <= 0) {
-			return topHeight !== 0 && setTopHeight(0);
-		}
+			setTopHeight(newTopHeight);
+		},
+		[topHeight],
+	);
 
-		const splitPaneHeight = splitPaneRef.current.clientHeight;
-
-		if (newTopHeight >= splitPaneHeight) {
-			return topHeight !== splitPaneHeight && setTopHeight(splitPaneHeight);
-		}
-
-		setTopHeight(newTopHeight);
-	};
-
-	const onMouseUp = () => {
-		separatorYPosition.current = null;
-	};
+	const onMouseUp = useCallback((): void => {
+		separatorYPositionRef.current = null;
+	}, []);
 
 	useEffect(() => {
-		document.addEventListener("mousemove", onMouseMove);
-		document.addEventListener("mouseup", onMouseUp);
+		document.addEventListener('mousemove', onMouseMove);
+		document.addEventListener('mouseup', onMouseUp);
 
-		return () => {
-			document.removeEventListener("mousemove", onMouseMove);
-			document.removeEventListener("mouseup", onMouseUp);
+		return (): void => {
+			document.removeEventListener('mousemove', onMouseMove);
+			document.removeEventListener('mouseup', onMouseUp);
 		};
-	});
+	}, [onMouseMove, onMouseUp]);
+
+	const contextValue = useMemo<SplitPaneContextValue>(() => ({topHeight, setTopHeight}), [topHeight]);
+	const [topChild, bottomChild] = toChildArray(children);
 
 	return (
-		<div {...props} className="split-pane" ref={splitPaneRef}>
-			<splitPaneContext.Provider value={{topHeight, setTopHeight}}>
-				{children[0]}
+		<div className="split-pane" ref={splitPaneRef}>
+			<SplitPaneContext.Provider value={contextValue}>
+				{topChild}
 				<div className="separator" onMouseDown={onMouseDown} />
-				{children[1]}
-			</splitPaneContext.Provider>
+				{bottomChild}
+			</SplitPaneContext.Provider>
 		</div>
 	);
-}
-
-export function SplitPaneTop(props: any): VNode {
-	const topRef = createRef();
-	const {topHeight, setTopHeight} = useContext(splitPaneContext);
-
-	useEffect(() => {
-		if (!topHeight) {
-			setTopHeight(topRef.current.clientHeight);
-			topRef.current.style.flex = "none";
-			return;
-		}
-
-		topRef.current.style.height = `${topHeight}px`;
-	}, [topHeight]);
-  
-	return <div {...props} className="split-pane-top" ref={topRef} />;
-}
-
-export function SplitPaneBottom(props: any): VNode {
-	return <div {...props} className="split-pane-bottom" />;
-}
-
-
-
+};
