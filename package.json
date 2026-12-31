@@ -1,6 +1,6 @@
 {
 	"name": "example-electron",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"description": "A basic desktop application built with Electron and Preact.",
 	"license": "MIT",
 	"type": "module",
