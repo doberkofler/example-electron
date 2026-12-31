@@ -1,7 +1,7 @@
 {
-	"name": "electron-test",
+	"name": "example-electron",
 	"version": "0.0.1",
-	"description": "electron-test",
+	"description": "A basic desktop application built with Electron and Preact.",
 	"license": "MIT",
 	"type": "module",
 	"main": "dist/index.js",
@@ -40,5 +40,5 @@
 	"engines": {
 		"node": ">=26"
 	},
-	"productName": "electron-test"
+	"productName": "example-electron"
 }

@@ -5,13 +5,13 @@ import {MakerZIP} from '@electron-forge/maker-zip';
 
 const config = {
 	packagerConfig: {
-		name: 'electron-test',
-		productName: 'electron-test',
-		executableName: 'electron-test',
+		name: 'example-electron',
+		productName: 'example-electron',
+		executableName: 'example-electron',
 	},
 	makers: [
 		new MakerSquirrel({
-			name: 'electron-test',
+			name: 'example-electron',
 		}),
 		new MakerZIP({}, ['darwin']),
 		new MakerDeb({}),
